@@ -15,3 +15,5 @@ trajectory_plots/
 documentation/
 run_profiles/
 docs/
+# Debug dumps written by HierarchicalAgent._save_obs_for_debug
+debug_info.pkl
