@@ -53,8 +53,13 @@ class VRESystemToAssetMapping:
     def __init__(self, model):
         self.model = model
     
-    def __call__(self, *args, **kwds):
-        return np.clip(self.model(*args, **kwds), 0, 1)
+    def __call__(self, x, *args, **kwds):
+        cf = np.clip(self.model(x, *args, **kwds), 0, 1)
+        # NumPy >= 2.3 Polynomial.__call__ returns an ndarray even for pandas input;
+        # callers rely on getting a Series back (they use .values), so restore it.
+        if isinstance(x, pd.Series):
+            return pd.Series(np.asarray(cf), index=x.index, name=x.name)
+        return cf
 
 
 class RFPBaseEnv(gym.Env):

@@ -81,9 +81,9 @@ class HierarchicalAgent(Agent):
             ppa = self.env.rfp.get_ppa(ppa_name)
             forecast_profile = np.ones(self.planning_horizon)
             if ppa.parameters.get("consumes") == 'wind':
-                forecast_profile = wind_profile.values
+                forecast_profile = wind_profile.to_numpy(copy=True)
             elif ppa.parameters.get("consumes") == 'solar':
-                forecast_profile = solar_profile.values
+                forecast_profile = solar_profile.to_numpy(copy=True)
             forecast_profile[:self.env.ppa_context_space.shape[0]] = obs['context']['ppas'][:,ix]
             supplier_cf = {**supplier_cf, **{(ppa_name, t): forecast_profile[t] for t in range(self.planning_horizon)}}
         return supplier_cf
@@ -958,10 +958,10 @@ class RecourseAgent(StochasticHA):
                 ppa = self.env.rfp.get_ppa(ppa_name)
                 forecast_profile = np.ones(self.planning_horizon)
                 if ppa.parameters.get("consumes") == 'wind':
-                    forecast_profile = wind_profile.values
+                    forecast_profile = wind_profile.to_numpy(copy=True)
                     forecast_profile[:self.env.ppa_context_space.shape[0]-12] = obs['context']['ppas'][12:,ix]
                 elif ppa.parameters.get("consumes") == 'solar':
-                    forecast_profile = solar_profile.values
+                    forecast_profile = solar_profile.to_numpy(copy=True)
                     forecast_profile[:self.env.ppa_context_space.shape[0]-12] = obs['context']['ppas'][12:,ix]
                 supplier_cf = {**supplier_cf, **{(ppa_name, s, t): forecast_profile[t] for t in range(self.planning_horizon)}}
         return supplier_cf
@@ -1774,9 +1774,9 @@ class RecedingHorizonAgent(HierarchicalAgent):
             ppa = self.env.rfp.get_ppa(ppa_name)
             forecast_profile = np.ones(self.planning_horizon)
             if ppa.parameters.get("consumes") == 'wind':
-                forecast_profile = wind_profile.values
+                forecast_profile = wind_profile.to_numpy(copy=True)
             elif ppa.parameters.get("consumes") == 'solar':
-                forecast_profile = solar_profile.values
+                forecast_profile = solar_profile.to_numpy(copy=True)
             forecast_profile[:self.env.ppa_context_space.shape[0]] = obs['context']['ppas'][:,ix]
             cf_forecast = {(ppa_name, t): forecast_profile[t] for t in range(self.planning_horizon)}
             cf_longterm = {(ppa_name, t + self.planning_horizon): self.cf_projection[ppa_name][t] for t in range(self.longterm_horizon)}
