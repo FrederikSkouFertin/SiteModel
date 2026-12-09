@@ -1,0 +1,47 @@
+# Direct dependencies only; pip resolves the rest. Targets Python 3.12+ (tested on 3.14).
+# Lower bounds mark the API generation the code is written against; upper bounds
+# only where a major release is known to break us.
+
+# --- Core numerics / data ---
+numpy>=2.3
+pandas>=2.3.3
+scipy>=1.16
+python-dateutil>=2.9
+openpyxl>=3.1          # pandas.read_excel
+joblib>=1.5
+tqdm>=4.67
+requests>=2.32
+
+# --- Plotting ---
+matplotlib>=3.10
+seaborn>=0.13.2
+
+# --- Statistics / forecasting / ML ---
+scikit-learn>=1.7
+statsmodels>=0.14.5
+xgboost>=3.0
+pmdarima>=2.1          # 2.1+ is the first line built against NumPy 2
+arch>=8.0
+prophet>=1.1.6
+numba>=0.62
+torch>=2.9             # first release with Python 3.14 wheels
+gymnasium>=1.1
+
+# --- Optimisation ---
+pyomo>=6.9
+pyscipopt>=5.5         # default solver (SCIP, bundled); see common_scripts/solvers.py
+# Optional, needs a license: solver='gurobi' / 'gurobi_persistent'.
+# Keep the major version in step with the Gurobi license.
+# gurobipy>=13,<14
+
+# --- Data sources ---
+entsoe-py>=0.7
+astral>=3.2
+pvlib>=0.11            # only create_scripts/test_pvlib.py
+
+# --- Optional ---
+# hmmlearn has no Python 3.14 wheels yet; only the HMM fit in data_scripts/data_generator_v3.py uses it.
+hmmlearn>=0.3.3; python_version < "3.14"
+# mpi4py needs an MPI runtime (MS-MPI on Windows); only example2.py uses it.
+# mpi4py>=4.0
+ipykernel>=7.0         # notebooks in create_scripts/
