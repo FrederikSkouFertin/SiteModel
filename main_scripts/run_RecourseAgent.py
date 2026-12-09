@@ -14,7 +14,7 @@ def main():
     allow_spot_buy = True
     planning_horizon = 4 * 24
     n_scenarios = 1 # 1 is deterministic, above one is number of independent scenarios considered by stochastic model.
-    solver = 'gurobi'
+    solver = 'scip'
 
     """ Set experiment name """
     guideline = "production_value" # Reward production of ammonia based on estimating internal value of ammonia.

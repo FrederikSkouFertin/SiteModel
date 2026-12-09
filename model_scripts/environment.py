@@ -492,7 +492,7 @@ class RFPShieldEnv(RFPBaseEnv):
         self.shield = shield_class(self,
                                     rfp,
                                     decision_horizon=decision_horizon,
-                                    solver='gurobi',
+                                    solver='scip',
                                     allow_spot_buy=allow_spot_buy,
                                     inflexible=inflexible,
                                     )
@@ -654,7 +654,7 @@ class RFPYearEnv(RFPModelActionsEnv):
         self.realization_memory_size = horizon
         self.backcasting = kwargs.get("backcasting", True)
         super().__init__(rfp, forecaster, decision_horizon=horizon, allow_spot_buy=allow_spot_buy, inflexible=inflexible, normalize=normalize, verbose=verbose, load_data=load_data)
-        self.pfm = HourlyDeterministicLPModel(rfp, decision_horizon=horizon, solver='gurobi', allow_spot_buy=allow_spot_buy, inflexible=inflexible)
+        self.pfm = HourlyDeterministicLPModel(rfp, decision_horizon=horizon, solver='scip', allow_spot_buy=allow_spot_buy, inflexible=inflexible)
         self.pfm.initialize_model()
 
     def _set_ppa_context(self):

@@ -16,7 +16,7 @@ def main():
     n_strike_prices = 1
     n_scenarios = 1
     n_episodes = 1
-    solver = 'gurobi'
+    solver = 'scip'
 
     """ Set experiment name """
     guideline = "production_value" # Reward production of ammonia based on estimating internal value of ammonia.

@@ -14,7 +14,7 @@ def main():
     allow_spot_buy = True
     planning_horizon = 4 * 24
     n_price_scenarios = 5
-    solver = 'gurobi'
+    solver = 'scip'
 
     """ Set experiment name """
     # guideline = "hourly_target" # Promote a fixed production flow for all hours.

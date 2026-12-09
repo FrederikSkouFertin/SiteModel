@@ -16,7 +16,7 @@ def main():
     rfp_case = "out_of_sample"
     planning_horizon = 96
     allow_spot_buy = True
-    solver = 'gurobi'
+    solver = 'scip'
     
     guideline = "hourly_target" # Promote a fixed production flow for all hours.
     guideline = "production_value" # Reward production of ammonia based on estimating internal value of ammonia.

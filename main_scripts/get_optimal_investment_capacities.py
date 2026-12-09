@@ -82,7 +82,7 @@ def get_data(rfp):
 
 def main():
     #%% Configuration:
-    solver = 'gurobi'
+    solver = 'scip'
     allow_spot_buy = True
     scenario_name = "" # Same as default
     layout_file = "article.xlsx"

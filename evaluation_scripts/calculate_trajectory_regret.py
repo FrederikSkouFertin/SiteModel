@@ -25,7 +25,7 @@ def get_hindsight_solution(trajectory, stats, model_class=HourlyDeterministicLPM
     horizon = horizon_days * 24
     pfm = model_class(rfp,
                         planning_horizon=horizon,
-                        solver='gurobi',
+                        solver='scip',
                         guideline='planning_target')
     pfm.initialize_model()
     wind_cf = {('WindPower', t): wind_profile[t] for t in range(horizon)}

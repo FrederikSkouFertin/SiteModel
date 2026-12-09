@@ -11,7 +11,7 @@ from model_scripts.agent_hierarchical_heuristic import BiddingCurveAgent
 import pandas as pd
 
 def main():
-    solver = 'gurobi'
+    solver = 'scip'
     planning_horizon = 4*24
     allow_spot_buy = True
     n_scenarios = 1

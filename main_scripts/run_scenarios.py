@@ -13,7 +13,7 @@ from model_scripts.agent_hierarchical_heuristic import DeterministicHA
 def main():
     allow_spot_buy = True
     planning_horizon = 3 * 24
-    solver = 'gurobi'
+    solver = 'scip'
 
     # guideline = "hourly_target" # Promote a fixed production flow for all hours.
     guideline = "production_value" # Reward production of ammonia based on estimating internal value of ammonia.

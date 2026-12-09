@@ -11,7 +11,7 @@ from model_scripts.agent_hierarchical_heuristic import BiddingCurveAgent
 
 def main():
     n_episodes = 10
-    solver = 'gurobi'
+    solver = 'scip'
     allow_spot_buy = True
     
     env_config = {"allow_spot_buy": allow_spot_buy, "balancing_market": False, "verbose": True, "load_data": True, "inflexible": False}

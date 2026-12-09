@@ -16,7 +16,7 @@ def main():
     rfp_case = "out_of_sample"
     planning_horizon = 96
     allow_spot_buy = True
-    solver = 'gurobi'
+    solver = 'scip'
     
     n_episodes = 1
     

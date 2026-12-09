@@ -15,7 +15,7 @@ from model_scripts.agent_hierarchical_rl import StateValueHA
 def main():
     n_episodes = 50
     seeds = [x for x in range(n_episodes)]
-    solver = 'gurobi'
+    solver = 'scip'
 
     initial_guess = []
     # guideline = "hourly_target" # Promote a fixed production flow for all hours.

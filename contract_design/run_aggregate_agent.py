@@ -16,7 +16,7 @@ def main():
     rfp_case = "out_of_sample"
     planning_horizon = 96
     allow_spot_buy = True
-    solver = 'gurobi'
+    solver = 'scip'
 
     env_config = {"allow_spot_buy": allow_spot_buy, "balancing_market": False, "verbose": True, "load_data": True, "inflexible": True}
     forecaster_type = "SOTA_combined"

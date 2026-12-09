@@ -13,7 +13,7 @@ from model_scripts.agent_hierarchical_heuristic import RecourseAgent, StrikePric
 def main():
     allow_spot_buy = False
     planning_horizon = 3 * 24
-    solver = 'gurobi'
+    solver = 'scip'
     n_scenarios = 1
 
     guideline = "production_value" # Reward production of ammonia based on estimating internal value of ammonia.

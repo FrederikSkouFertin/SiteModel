@@ -14,7 +14,7 @@ def main():
     rfp_case = "optimized_capacities"
     planning_horizon = 96
     allow_spot_buy = True
-    solver = 'gurobi'
+    solver = 'scip'
     
     n_episodes = 1
     
