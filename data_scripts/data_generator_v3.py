@@ -8,7 +8,6 @@ from time import time
 from tqdm import tqdm
 
 from sklearn.linear_model import LinearRegression
-from hmmlearn import hmm
 import statsmodels.api as sm
 
 from data_scripts.data_loader import DataLoader
@@ -1098,6 +1097,7 @@ class WindSimulationTool(RenewablesSimulationTool):
         else:
             if self.verbose: print(f"Fitting HMM model on {len(X_scaled)} observations...")
             t_start = time()
+            from hmmlearn import hmm  # optional dependency: no Python 3.14 wheels yet
             hmm_model = hmm.GaussianHMM(n_components=n_states, covariance_type = "diag", n_iter = 50) # 620 seconds with 50 states and 50 iter and diag, 10 years of data.
             hmm_model.fit(X_scaled)
             if self.verbose: print(f"HMM model fit done in {time()-t_start} seconds")
