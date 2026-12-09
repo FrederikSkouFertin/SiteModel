@@ -18,6 +18,13 @@ from common_scripts.utils import cache_exists, cache_read, cache_write, log_tran
 # Base simulation class
 # ---------------------------------------------------------------------------
 
+def _global_rng() -> np.random.RandomState:
+    """NumPy's global RandomState, for libraries that otherwise create their own unseeded
+    generator (statsmodels >= 0.15 simulate(), arch distributions). Passing it makes
+    np.random.seed() control every stochastic draw, so seeded runs are reproducible."""
+    return np.random.mtrand._rand
+
+
 class SimulationTool:
     """Abstract base for stochastic simulation tools.
 
@@ -158,7 +165,8 @@ class SimulationTool:
         if self.arima_model is None:
             raise RuntimeError('Call fit() before _arima_simulate().')
         sim = self.arima_model.simulate(
-            nsimulations=horizon, exog=exog, anchor='end', repetitions=repetitions).values
+            nsimulations=horizon, exog=exog, anchor='end', repetitions=repetitions,
+            rng=_global_rng()).values
         if realize:
             self.arima_model = self.arima_model.extend(sim)
         return sim
@@ -174,6 +182,7 @@ class SimulationTool:
 
     def _fit_garch_model(self, residuals: pd.Series, exog=None, old_model=None) -> object:
         from arch import arch_model
+        from arch.univariate import SkewStudent
 
         cache_path = (os.getcwd() + '/models/ts_models/price/garch'
                     + str(self.cache_id) + '.pkl')
@@ -192,6 +201,7 @@ class SimulationTool:
             y = residuals
 
         am  = arch_model(y=y, x=exog, mean='HARX', lags=np.asarray([[1,2,13,24], [1,12,23,24]]), vol='GARCH', p=1, q=1, dist='skewt')
+        am.distribution = SkewStudent(seed=_global_rng())
 
         res = am.fit(
             starting_values=old_model.params.values if old_model else None,
@@ -771,7 +781,7 @@ class SolarSimulationTool(RenewablesSimulationTool):
         if forecasting:
             sim_hourly_var = self.hourly_arima_model.forecast(steps=n_hours).values
         else:
-            sim_hourly_var = self.hourly_arima_model.simulate(nsimulations=n_hours).values
+            sim_hourly_var = self.hourly_arima_model.simulate(nsimulations=n_hours, rng=_global_rng()).values
             if realize:
                 self.hourly_arima_model = self.hourly_arima_model.extend(sim_hourly_var)
 
@@ -1021,7 +1031,7 @@ class WindSimulationTool(RenewablesSimulationTool):
         negIntLengthDist = np.zeros((max_len, n_domains, 3))
 
         posCount = negCount = 0
-        domain   = int(np.argwhere(df[self.target_tag].iloc[0] >= self.domains)[-1])
+        domain   = int(np.argwhere(df[self.target_tag].iloc[0] >= self.domains)[-1][0])
 
         for t in range(1, len(df)):
             delta     = diff[self.target_tag].iloc[t]
@@ -1040,7 +1050,7 @@ class WindSimulationTool(RenewablesSimulationTool):
                     negIntLengthDist[negCount, domain, 0]  = negCount
                     negIntLengthDist[negCount, domain, 1] += 1
                     negCount = 0
-                domain = int(np.argwhere(df[self.target_tag].iloc[t - 1] >= self.domains)[-1])
+                domain = int(np.argwhere(df[self.target_tag].iloc[t - 1] >= self.domains)[-1][0])
 
         pos_totals = np.sum(posIntLengthDist[:, :, 1], axis=0)
         neg_totals = np.sum(negIntLengthDist[:, :, 1], axis=0)
