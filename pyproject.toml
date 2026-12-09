@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "regression: end-to-end regression tests against committed baselines (minutes, needs SCIP)",
+]

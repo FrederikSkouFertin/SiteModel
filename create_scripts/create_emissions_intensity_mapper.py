@@ -1,10 +1,33 @@
+import os
+import sys
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+
+def load_emission_training_data():
+    """2024 ENTSO-E price/wind/solar features and life-cycle carbon intensity [tCO2eq/MWh]."""
+    import pandas as pd
+    from data_scripts.data_loader import HistoricalData
+    start   = pd.Timestamp('20240101', tz='UTC')
+    end     = pd.Timestamp('20250101', tz='UTC')
+    data_object = HistoricalData(start=start, end=end, country_code='PT', server='ENTSOE')
+    df_emissions = pd.read_csv("historical_data/PT_2024_hourly_emissions.csv", index_col=0)
+    df_emissions.index = pd.to_datetime(df_emissions.index, utc=True)
+    X = data_object.data.loc[data_object.data.index.year == 2024, ["price", "wind", "solar",]]
+    y = df_emissions[["Carbon intensity gCO₂eq/kWh (Life cycle)"]] / 1000 # tCO2eq/MWh
+    return data_object, df_emissions, X, y
+
+
+def fit_emission_factor_model(X=None, y=None):
+    """Linear emission-factor model saved as models/plant_models/emission_factor.pkl."""
+    from sklearn.linear_model import LinearRegression
+    if X is None or y is None:
+        _, _, X, y = load_emission_training_data()
+    model = LinearRegression()
+    model.fit(X=X, y=y)
+    return model
 
 
 if __name__ == "__main__":
-    import sys
-    import os
-    sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
     from common_scripts.utils import cache_write
     from data_scripts.data_loader import HistoricalData, get_fossil_prices
     import pandas as pd
@@ -21,21 +44,11 @@ if __name__ == "__main__":
 
     import xgboost as xgb
 
-    start   = pd.Timestamp('20240101', tz='UTC')
-    end     = pd.Timestamp('20250101', tz='UTC')
-    data_object = HistoricalData(start=start, end=end, country_code='PT', server='ENTSOE')
-
+    data_object, df_emissions, X, y = load_emission_training_data()
+    df_features = X
     df_ren_prices = pd.read_csv("historical_data/clean_dataframes/server-ENTSOEcountry-PT2024-01-01to2024-12-31.csv", index_col=0)
     df_ren_prices.index = pd.to_datetime(df_ren_prices.index, utc=True)
-
-    df_emissions = pd.read_csv(f"historical_data/PT_2024_hourly_emissions.csv", index_col=0)
-    df_emissions.index = pd.to_datetime(df_emissions.index, utc=True)
-
-    df_features = data_object.data.loc[data_object.data.index.year == 2024, ["price", "wind", "solar",]]
-    X = df_features
-    y = df_emissions[["Carbon intensity gCO₂eq/kWh (Life cycle)"]] / 1000 # tCO2eq/MWh
-    model = LinearRegression()
-    model.fit(X=X, y=y)
+    model = fit_emission_factor_model(X, y)
     y_pred = model.predict(X)
     print(root_mean_squared_error(y, y_pred))
 
