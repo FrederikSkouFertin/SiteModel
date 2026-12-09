@@ -13,3 +13,5 @@ time-series-analysis/
 evaluation_scripts/processed_results
 trajectory_plots/
 documentation/
+run_profiles/
+docs/
