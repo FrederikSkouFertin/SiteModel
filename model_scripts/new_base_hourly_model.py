@@ -2,7 +2,7 @@ from common_scripts.RFP_initialization import RenewableFuelPlant #, create_rfp
 from common_scripts import expando
 import pyomo.environ as pyo
 from pyomo.opt import SolverFactory, TerminationCondition
-from pyomo.solvers.plugins.solvers.persistent_solver import PersistentSolver
+from common_scripts.solvers import create_solver, solve, supports_duals, LEGACY_PERSISTENT, ONESHOT
 import numpy as np
 import pandas as pd
 
@@ -20,7 +20,7 @@ class BaseHourlyModel:
                  planning_horizon: int = 4*24,
                  decision_horizon: int = 24,
                  fixed_horizon: int = 12,
-                 solver: str = 'gurobi',
+                 solver: str = 'scip',
                  compute_duals: bool = False,
                  allow_spot_buy: bool = True,
                  guideline: str|None = None,
@@ -71,13 +71,8 @@ class BaseHourlyModel:
         self.soc_results = expando()
 
         # Solver setup:
-        if solver == 'scip': # 'ipopt'
-            self.solver        = SolverFactory(solver, solver_io='nl')
-        if solver == 'gurobi_persistent':
-            self.solver        = SolverFactory('gurobi_persistent')
-        else:
-            self.solver        = SolverFactory(solver)
-        self.uses_persistent_solver = issubclass(self.solver.__class__, PersistentSolver)
+        self.solver, self.solver_mode = create_solver(solver)
+        self.uses_persistent_solver = self.solver_mode != ONESHOT
         self.compute_duals = compute_duals
         self.documentation = documentation # If true, the model will store extra information useful for documentation of results.
 
@@ -466,7 +461,7 @@ class BaseHourlyModel:
         
         self._set_objective()
 
-        self.inst.dual = pyo.Suffix(direction=pyo.Suffix.IMPORT)
+        if supports_duals(self.solver): self.inst.dual = pyo.Suffix(direction=pyo.Suffix.IMPORT)
         self.updated_constraints += ["ppa_procurement_constraint", "soc_constraint", "status_constraint", "shipment_constraint", "shortfall_constraint"]
         self.updated_constraints += ["fixed_da_constraint"]
 

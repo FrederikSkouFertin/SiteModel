@@ -2,7 +2,7 @@ from common_scripts.RFP_initialization import RenewableFuelPlant #, create_rfp
 from common_scripts import expando
 import pyomo.environ as pyo
 from pyomo.opt import SolverFactory, TerminationCondition
-from pyomo.solvers.plugins.solvers.persistent_solver import PersistentSolver
+from common_scripts.solvers import create_solver, solve, supports_duals, LEGACY_PERSISTENT, ONESHOT
 import numpy as np
 import pandas as pd
 
@@ -78,13 +78,8 @@ class StochasticRecourseModel:
         self.soc_results = expando()
 
         # Solver setup:
-        if solver == 'scip': # 'ipopt'
-            self.solver        = SolverFactory(solver, solver_io='nl')
-        if solver == 'gurobi_persistent':
-            self.solver        = SolverFactory('gurobi_persistent')
-        else:
-            self.solver        = SolverFactory(solver)
-        self.uses_persistent_solver = issubclass(self.solver.__class__, PersistentSolver)
+        self.solver, self.solver_mode = create_solver(solver)
+        self.uses_persistent_solver = self.solver_mode != ONESHOT
         self.compute_duals = compute_duals
 
         self.fixed_horizon = fixed_horizon
@@ -543,7 +538,7 @@ class StochasticRecourseModel:
         
         self._set_objective()
 
-        if self.compute_duals: self.inst.dual = pyo.Suffix(direction=pyo.Suffix.IMPORT)
+        if self.compute_duals and supports_duals(self.solver): self.inst.dual = pyo.Suffix(direction=pyo.Suffix.IMPORT)
         self.updated_constraints += ["ppa_procurement_constraint", "soc_constraint", "status_constraint", "shipment_constraint", "shortfall_constraint"]
         self.updated_constraints += ["fixed_da_constraint"]
 
@@ -556,8 +551,9 @@ class StochasticRecourseModel:
                     param.store_values(param_data)
                 else:
                     raise TypeError(f"{param_name} is not a Param component.")
-            self._refresh_constraints()
-            self.solver.set_objective(self.inst.objective)
+            if self.solver_mode == LEGACY_PERSISTENT: # newer persistent solvers detect changes themselves
+                self._refresh_constraints()
+                self.solver.set_objective(self.inst.objective)
 
     def _refresh_constraints(self):
         for name in self.updated_constraints:
@@ -697,7 +693,7 @@ class StochasticRecourseModel:
             print(Warning("Model has not been solved yet, no objective to return."))
             return 0, True # Truncate episode
         else:
-            status = self.solve_message['Solver'][0]['Termination condition']
+            status = self.status
             if status == TerminationCondition.optimal:
                 return self.inst.objective(), False # No truncation
             else:
@@ -740,15 +736,11 @@ class StochasticRecourseModel:
                                          **self.inst.ppaBlocks, 
                                          **self.inst.contractBlocks}
             self.solve_message = None
-            if self.uses_persistent_solver:
-                self.solve_message = self.solver.solve(tee=verbose)
-            else:
-                self.solve_message = self.solver.solve(self.inst, tee=verbose)
-            self.status = self.solve_message['Solver'][0]['Termination condition']
+            self.solve_message, self.status = solve(self.solver, self.solver_mode, self.inst, tee=verbose)
             if self.status == TerminationCondition.optimal:
                 self._save_solution()
             elif self.status == TerminationCondition.infeasibleOrUnbounded:
-                print(Warning("Could not solve the problem, status: " + str(self.solve_message['Solver'][0]['Termination condition'])))
+                print(Warning("Could not solve the problem, status: " + str(self.status)))
             else:
                 print(Warning("Non-optimal LP, status: " + str(self.status)))
         else:

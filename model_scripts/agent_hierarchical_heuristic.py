@@ -9,6 +9,7 @@ set_plotting_style()
 
 from model_scripts.hourly_models import HourlyDeterministicLPModel, HourlyStochasticLPModel, AggregativeModel
 from common_scripts import Agent, cache_write
+from common_scripts.solvers import close_solver
 from model_scripts.environment import RFPShieldEnv, RFPModelActionsEnv
 
 
@@ -23,7 +24,7 @@ class HierarchicalAgent(Agent):
                  planning_horizon:int = 4*24,
                  guideline:str|None = None,
                  hourly_model_class=HourlyDeterministicLPModel,
-                 solver='gurobi',
+                 solver='scip',
                  documentation=False,
                  objective_logic=None,
                  **kwargs,
@@ -190,8 +191,7 @@ class HierarchicalAgent(Agent):
         return self.logbook
     
     def close(self):
-        if self.hourly_model.uses_persistent_solver:
-            self.hourly_model.solver.close()
+        close_solver(self.hourly_model.solver, self.hourly_model.solver_mode)
 
     def __repr__(self):
         return self.__class__.__name__
@@ -204,7 +204,7 @@ class DeterministicHA(HierarchicalAgent):
                  planning_horizon:int=4*24,
                  guideline:str|None = "production_value",
                  hourly_model_class=HourlyDeterministicLPModel,
-                 solver='gurobi',
+                 solver='scip',
                  documentation=False,
                  n_sims=2,
                  isp_metric='mean',
@@ -867,7 +867,7 @@ class StochasticHA(DeterministicHA):
                  planning_horizon:int=4*24,
                  guideline:str|None = "production_value",
                  hourly_model_class=HourlyStochasticLPModel,
-                 solver='gurobi',
+                 solver='scip',
                  documentation=False,
                  n_scenarios=None,
                  **kwargs,
@@ -914,7 +914,7 @@ class RecourseAgent(StochasticHA):
                 planning_horizon = 4 * 24,
                 guideline = "production_value",
                 hourly_model_class=StochasticRecourseModel,
-                solver='gurobi',
+                solver='scip',
                 documentation=False,
                 n_sims=2,
                 n_scenarios=1,
@@ -1194,7 +1194,7 @@ class StrikePriceBiddingAgent(RecourseAgent):
                  planning_horizon:int=4*24,
                  guideline:str|None = "production_value",
                  hourly_model_class=StochasticRecourseModel,
-                 solver='gurobi',
+                 solver='scip',
                  documentation=False,
                  n_strike_prices=3,
                  n_scenarios=1,
@@ -1295,7 +1295,7 @@ class BiddingCurveAgent(RecourseAgent):
                  planning_horizon:int=4*24,
                  guideline:str|None = "production_value",
                  hourly_model_class=StochasticRecourseModel,
-                 solver='gurobi',
+                 solver='scip',
                  documentation=False,
                  n_scenarios=1,
                  n_features=3,
@@ -1593,7 +1593,7 @@ class AggregateFullHorizonAgent(HierarchicalAgent):
                  writer=None,
                  planning_horizon:int = 4*24,
                  hourly_model_class=AggregativeModel,
-                 solver='gurobi',
+                 solver='scip',
                  documentation=False,
                  objective_logic=None,
                  n_sims=1,
@@ -1710,7 +1710,7 @@ class RecedingHorizonAgent(HierarchicalAgent):
                  planning_horizon:int = 4*24,
                  guideline:str|None = None,
                  hourly_model_class=HourlyDeterministicLPModel,
-                 solver='gurobi',
+                 solver='scip',
                  documentation=False,
                  objective_logic=None,
                  **kwargs,
