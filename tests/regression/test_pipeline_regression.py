@@ -78,6 +78,11 @@ def generated_forecasts(historical_data):
                            verbose=False)
     yield FORECAST_DIR
     shutil.rmtree(FORECAST_DIR, ignore_errors=True)
+    for parent in (FORECAST_DIR.parent, FORECAST_DIR.parent.parent):  # only if the test created them
+        try:
+            parent.rmdir()
+        except OSError:
+            break
 
 
 @pytest.fixture(scope="session")
